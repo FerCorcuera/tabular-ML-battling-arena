@@ -7,7 +7,6 @@ from sklearn.metrics import (
     recall_score,
     average_precision_score,
     roc_auc_score,
-    confusion_matrix,
     classification_report,
 )
 
@@ -43,13 +42,13 @@ model_2.fit(X_train, y_train)
 
 for feature, coef in zip(X.columns, model.coef_[0]):
     print("Simple model: \n")
-    print(f"{feature}: {np.round(coef,3)} \n")
+    print(f"{feature}: {np.round(coef, 3)} \n")
 
 print(f"Intercept: {np.round(model.intercept_[0], 3)}")
 
 for feature, coef in zip(X.columns, model_2.coef_[0]):
     print(" Penalized model: \n")
-    print(f"{feature}: {np.round(coef,3)} \n")
+    print(f"{feature}: {np.round(coef, 3)} \n")
 
 print(f"Intercept: {np.round(model_2.intercept_[0], 3)}")
 

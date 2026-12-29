@@ -1,7 +1,7 @@
 [project]
 name = "credit-score-classification"
 version = "0.1.0"
-description = "Utilities for the credit-score-classification project"
+description = "A reproducible experimentation sandbox for tabular machine learning"
 authors = [
     {name = "Fernando Corcuera",email = "188613791+FerCorcuera@users.noreply.github.com"}
 ]
@@ -24,6 +24,9 @@ dependencies = [
     "scikit-plot (>=0.3.7,<0.4.0)"
 ]
 
+
+[tool.poetry]
+packages = [{include = "tabular_arena", from = "src"}]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

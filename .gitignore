@@ -26,7 +26,10 @@ venv/
 Thumbs.db
 
 
-# Datasets
+# Local datasets, run artifacts, and builds
+/data/
+/runs/
+/dist/
 
 *.csv
 
