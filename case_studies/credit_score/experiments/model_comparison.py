@@ -109,4 +109,5 @@ def test_compare_classification_models(
     print(df_report.to_string(index=False))
 
 
-test_compare_classification_models(models_to_test)
+if __name__ == "__main__":
+    test_compare_classification_models(models_to_test)

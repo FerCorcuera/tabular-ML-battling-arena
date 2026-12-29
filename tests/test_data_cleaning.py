@@ -1,5 +1,7 @@
+import unittest
+
 import pandas as pd
-from src.data_cleaning import (
+from case_studies.credit_score.preprocessing import (
     cleaning_int_variables,
     clean_credit_history,
     clean_type_of_loan,
@@ -46,3 +48,15 @@ def test_fill_credit_age():
     expected = pd.Series([12.5, 12.5 + 1 / 12, 12.5 + 2 / 12, 12.75])
 
     pd.testing.assert_series_equal(result, expected, rtol=1e-5)
+
+
+def load_tests(loader, tests, pattern):
+    return unittest.TestSuite(
+        unittest.FunctionTestCase(test)
+        for test in (
+            test_clean_numeric,
+            test_clean_credit_age,
+            test_clean_type_of_loan,
+            test_fill_credit_age,
+        )
+    )

@@ -18,7 +18,7 @@ def clean_credit_history(credit_history: pd.Series):
 
         return years + months / 12
 
-    except:
+    except (AttributeError, IndexError, TypeError, ValueError):
         return np.nan
 
 

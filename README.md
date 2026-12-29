@@ -1,87 +1,31 @@
-# Credit-Score-Classification
+# Tabular ML Battling Arena
 
-## Overview
+Reproducible experiments in tabular data, features, and models.
 
-This project aims to build a machine learning pipeline to predict the credit score of customers for a European bank in 2022. The objective is not only to train a model, but to understand how different data cleaning decisions, feature engineering steps, and modeling choices affect the final performance.
+The arena uses public tabular datasets to test how different data science decisions such as a cleaning choice, feature-engineering method, or model change results under a defined evaluation protocol. The goal is to explain when a result holds, not just rank models. Credit score classification is the first case study, not a requirement of the shared code.
 
-The project follows an iterative approach, analyzing how small changes in the pipeline impact the results.
+## Layout
 
-## Data
+- [`case_studies/credit_score/`](case_studies/credit_score/README.md): dataset notes, EDA, preprocessing, notebooks, and exploratory model comparisons.
+- `src/tabular_arena/`: dataset-agnostic Python utilities. Shared split, evaluation, and run code will be extracted from working experiments rather than designed up front.
+- `tests/`: small tests that do not require a dataset download.
+- `data/` and `runs/`: ignored local inputs, generated datasets, and run artifacts.
+- [`ROADMAP.md`](ROADMAP.md): research milestones and acceptance criteria.
+- [`AGENTS.md`](AGENTS.md): experiment, verification, and commit rules.
 
-The dataset is obtained from Kaggle:
+## Development setup
 
-https://www.kaggle.com/datasets/parisrohan/credit-score-classification
+Use Python 3.14 and Poetry. From the repository root:
 
-The data contains customer-level financial and behavioral information observed over multiple months, forming a panel structure.
-
-Input: financial attributes such as income, debt, payment behavior, credit utilization, etc.
-Output: credit score category for each customer.
-
-The setup simulates a production scenario where the model is trained on historical data and then applied to future observations.
-
-## Structure
-
-```
-project/
-├── notebooks/      # exploration, cleaning validation, EDA, modeling
-├── src/            # reusable code (data cleaning, feature engineering)
-├── tests/          # scripts to validate functions and transformations
+```sh
+poetry install
+poetry run python -m unittest discover -v
+poetry run pre-commit install
+poetry run pre-commit run --all-files
 ```
 
-## Experimental Backlog
+Use `poetry.lock` rather than `requirements.txt`, which remains a legacy list. Poetry stays in place for the restructure; a possible uv migration will be tested separately. The Ruff hooks check Python files; exploratory notebooks are not autoformatted.
 
+## First case study
 
-### Data Quality and Preprocessing effects on model
-
-- [] Compare missing value imputation vs row deletion
-- [] Measure the impact of removing observations with invalid or nonsensical data
-- [] COmpare different numerical imputation strategies
-- [] Analyze whether missingness itself contains predictive information
-- [] Test feature scaling and empirically verify its effect on tree-based models
-
-### Categorical features
-
-- [] One-hot enconding vs target encoding
-- [] native categorical handling vs manually encoded categorical features
-- [] Study the effect of high-cardinality categorical varialbes
-
-### Feature engineering
-
-- Feature selection experiments (test different framewors such as BORUTA, SHAP, boosted tree's elimination, etc)
-
-### Modeling
-
-- [] Boosted trees family (XGBOOST, LIGHTGBM, CATBOOST, RANDOMFORSEST, ETC)
-
-- [] New models such as tableFM, NGBoost, etc
-
-### Credit-Risk specific methods
-
-- [] Weight of Evidence (WoE)
-- [] Information Value
-- [] Evaluation metrics (KS, GIni, etc)
-- [] Probability calibration
-- [] Scorecard construction
-
-### Validation
-
-- [] Measure the effect of random split and temporal split on the results and metric (variance and bias)
-- [] Test feature stability and drift on simulated test data
-
-### Mlops / Engineering
-
-- [] Experiment tracking with MLFLOW, Wights and Bias or SKORE
-- [] Try different feature store libraries
-- [] Api deployment
-- [] Docker
-
-### Agentic ML
-
-- [] Test agent framework for automated data-quality checks
-- [] Agent assisted feature discovery
-- [] Automated experiment analysis
-- [] Test skore agent 
-
-### Dev
-
-- Method to find correlations automathically (chi, pearson, biserial) corresponding to the case
+See the [credit score runbook](case_studies/credit_score/README.md) for the data source, notebook order, and script commands. The existing notebooks and scripts are exploratory. There is not yet a validated, point-in-time-safe benchmark or a generic experiment runner.

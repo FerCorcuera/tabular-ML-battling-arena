@@ -1,12 +1,11 @@
 import pandas as pd
-import numpy as np
 
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 
-from src.classification_model_comparison import (
+from .model_comparison import (
     evaluate_classification_model,
     compare_classification_models,
 )
