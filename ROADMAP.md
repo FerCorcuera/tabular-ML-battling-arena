@@ -8,9 +8,9 @@ Exit criteria: the relocated study resolves its data paths from the repository r
 
 ## 2. Build a trustworthy credit baseline
 
-Define whether the task scores later observations of existing customers, unseen customers, or both. State the label and when inputs are available. Split raw customer-month rows before learned preprocessing; use only as-of data for customer-history features. Compare a dummy classifier, scaled logistic regression, and one tree model, and choose any early stopping or threshold on validation only. Report average precision against prevalence, ROC AUC, and threshold metrics. Fix the KS calculation before reporting it.
+Build one complete XGBoost pipeline before adding alternative models or preprocessing recipes. Start from raw `train.csv`, reuse deterministic cleaning rules, fit a simple preprocessing recipe on January–May, and evaluate on later labeled months. Use positive prevalence as the average-precision reference. Save and replay the evaluation model before starting a separate production simulation on unlabeled batches. See the [credit workstreams and protocol](case_studies/credit_score/README.md#baseline-protocol).
 
-Exit criteria: a baseline can be run from a clean environment with documented data provenance and configuration, with tests for label exclusion, time boundaries, and split isolation. Report held-out results separately from validation.
+Evaluation exit criteria: the baseline runs with documented data and configuration. Tests cover label exclusion, time boundaries, fitted preprocessing isolation, and artifact reload. Report labeled holdout metrics separately from validation. A follow-up production simulation will refit the frozen recipe and score the unlabeled file; it will not report accuracy without labels.
 
 ## 3. Prove the workflow on another public dataset
 
@@ -20,11 +20,11 @@ Exit criteria: adding a second case study does not require copying the runner or
 
 ## 4. Run controlled comparisons
 
-- Compare simple missing-value handling with as-of customer-history imputation, missingness indicators, and invalid-value policies.
+- On the credit baseline, change one preprocessing decision at a time. Start with simple imputation versus as-of customer-history imputation, holding XGBoost fixed. Then add scaled logistic regression to test whether the difference depends on the estimator.
 - Evaluate one-hot encoding, target encoding, and native categorical handling under a common split protocol.
 - Compare a tabular foundation model with XGBoost over multiple training sizes and datasets. State compute and tuning budgets, report paired results on the same splits, and record when a model cannot run under the chosen constraints.
 - Explore feature selection, calibration, scorecards, and drift when they address a specific research question. Add regression only after the classification workflow works across datasets.
 
 ## Separate tooling track
 
-Evaluate uv in a dedicated branch. Hold the Python version and dependency constraints fixed initially. Adopt it only after a clean locked sync, passing tests, and baseline parity with Poetry; then keep one supported dependency workflow. Add external tracking or deployment tooling only when a concrete experiment needs it.
+Evaluate uv in a dedicated branch. Hold the Python version and dependency constraints fixed initially. Adopt it only after a clean locked sync, passing tests, and baseline parity with Poetry; then keep one supported dependency workflow. Compare tracking tools only after local artifact replay works. Evaluate a feature store against a local implementation on a defined point-in-time retrieval task, not as a prerequisite for the baseline.

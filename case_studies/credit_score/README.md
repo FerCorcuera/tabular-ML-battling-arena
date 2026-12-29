@@ -23,4 +23,34 @@ poetry run python -m case_studies.credit_score.experiments.comparing_models
 
 Keep the existing EDA, candidate cleaning rules, and model comparisons as research material, not as a validated benchmark. The cleaning notebook learns from the entire panel and can use future observations; random row splits can share customers, and the boosted-tree notebook uses its reported test cohort for early stopping. The `04_xgb_modelling.ipynb` draft is unfinished. Do not run it as a benchmark.
 
-The first new experiment should compare simple preprocessing with point-in-time-safe customer-history features on later months. Use a separate validation cohort for model selection and an untouched test cohort. Evaluate unseen customers separately if they are part of the intended population. See the [arena roadmap](../../ROADMAP.md).
+## Workstreams
+
+| Workstream | Question | First deliverable |
+| --- | --- | --- |
+| Baseline and production simulation | Can one pipeline be evaluated, saved, reloaded, and used to score new monthly batches? | XGBoost with a simple recipe and local batch scoring |
+| Data and feature research | Does past-only customer-history imputation beat simple train-fitted imputation? | Compare both recipes with XGBoost fixed; then test whether the effect holds for logistic regression |
+| Model research | Which complete pipeline works best under the same data and evaluation rules? | Compare logistic regression and XGBoost, then add a tabular foundation model at matched training sizes |
+| Tooling research | What does each tool improve over a working local workflow? | Log and retrieve the same pipeline with tracking tools; test feature stores separately on as-of retrieval |
+
+All four share the raw schema, customer-month key, feature availability rules, deterministic parsing, and run metadata. Research fits and evaluates candidate pipelines; scoring loads a frozen pipeline and applies its transforms without refitting. Dataset-specific code stays in this case study. Extract shared runner code only after a second dataset needs it. See the [arena roadmap](../../ROADMAP.md).
+
+## Baseline protocol
+
+- **Task:** At the close of month t, classify an existing customer's recorded score for month t as `Poor` or not `Poor`. Month-end feature availability is a working assumption, not a guarantee from the dataset publisher. This is not a forecast of next month's score. Leave `Credit_Mix` out of the initial recipe because its timing relative to the label is unknown; evaluate it separately later.
+- **Labeled evaluation:** Start from raw `train.csv`. Fit on January–May, use June for validation, and use July–August as the fixed retrospective holdout. Those months were explored previously, so this is not a blind external test. Report average precision against prevalence, pooled and by month; also report ROC AUC and any threshold metrics using a threshold selected on June. Don't claim unseen-customer generalization from this split.
+- **First recipe:** Reuse and validate row-local parsing and invalid-value rules. Use a small explicit feature list and simple numeric imputation and categorical encoding fitted on the training months only. Exclude target columns and personal identifiers from features; use the customer-month key for validation and scoring joins. Do not use full-panel interpolation, customer-history features, or the exploratory cleaned CSV in this first run.
+- **Inference scope:** This stage saves the January–May evaluation model and verifies replay on labeled rows from `train.csv`. The separate January–August refit and scoring of the unlabeled September–December `test.csv` are deferred. This command does not read that file.
+- **Done when:** The evaluation can be replayed locally; run metadata identifies the data, recipe, months, seed, and model configuration; tests verify split isolation, feature exclusions, and consistent predictions after artifact reload. Tracking services, feature stores, and alternative estimators are not required.
+
+## Run the XGBoost baseline
+
+From the repository root, pass the raw, labeled Kaggle version 1 CSV and a new output directory:
+
+```sh
+poetry run python -m case_studies.credit_score.baseline /path/to/train.csv runs/credit_score/xgb-baseline-v1
+poetry run python -m unittest discover -v
+```
+
+The run writes `model.pkl` (row-local parser, fitted preprocessing, and XGBoost), `metrics.json` (train, June validation, pooled holdout, and each holdout month), and `run.json` (data hash, feature list, model settings, code and dependency versions, and post-parsing missingness). It does not save raw rows or customer-level predictions. Load the pickle only if you trust its source, from the repository root with the matching Poetry environment.
+
+The baseline strips numeric sentinel suffixes, parses credit history into years, treats ages outside 18–120 and negative or noninteger loan counts as missing, and treats the known categorical sentinels as missing. The age range is a baseline data-quality policy, not proof that every masked record was erroneous. Median imputation and one-hot categories are learned on January–May. There is no model tuning; the classification threshold maximizes F1 on June only. The feature list, split, and model settings are in Python, not a separate configuration file.
